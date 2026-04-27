@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deepu Portfolio Generator</title>
+
+<style>
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#020617,#0f172a);
+color:white;
+margin:0;
+text-align:center;
+}
+
+/* GLASS CARD */
+.card{
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(10px);
+margin:15px;
+padding:20px;
+border-radius:12px;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+/* INPUTS */
+input,textarea,select{
+width:90%;
+padding:12px;
+margin:8px;
+border:none;
+border-radius:8px;
+background:#0f172a;
+color:white;
+}
+
+/* BUTTON */
+button{
+padding:12px 25px;
+margin:10px;
+background:#38bdf8;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* STEP */
+.step{display:none;}
+.active{display:block;animation:fade 0.4s;}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(10px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+/* UPLOAD BOX */
+.uploadBox{
+width:90%;
+margin:10px auto;
+padding:25px;
+border:2px dashed #38bdf8;
+border-radius:12px;
+cursor:pointer;
+}
+
+.uploadBox:hover{
+background:#0f172a;
+}
+
+/* LOCK */
+#lock{
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+/* STATUS */
+#status{margin-top:10px;font-weight:bold;}
+
+/* LOADER */
+.loader{
+border:5px solid #0f172a;
+border-top:5px solid #38bdf8;
+border-radius:50%;
+width:40px;
+height:40px;
+animation:spin 1s linear infinite;
+margin:20px auto;
+display:none;
+}
+
+@keyframes spin{
+100%{transform:rotate(360deg);}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 🔐 LOCK -->
+<div id="lock">
+<h2>🔐 Admin Access</h2>
+
+<form onsubmit="unlock(); return false;">
+<input type="password" id="pass" placeholder="Enter Password">
+<button type="submit">Enter</button>
+</form>
+
+<div id="status"></div>
+<div class="loader" id="loader"></div>
+</div>
+
+<!-- 🚀 APP -->
+<div id="app" style="display:none">
+
+<h2>🚀 Deepu Portfolio Generator</h2>
+
+<!-- STEP 1 -->
+<div class="step active card" id="s1">
+
+<h3>Resume Upload</h3>
+
+<textarea id="resumeText" placeholder="Paste Resume"></textarea>
+
+<div class="uploadBox" onclick="resumeFile.click()">
+➕ Upload Resume (Required)
+</div>
+<input type="file" id="resumeFile" accept="application/pdf,image/*" hidden>
+
+<button onclick="autoFill()">Auto Fill</button>
+<button onclick="next(2)">Next</button>
+
+</div>
+
+<!-- STEP 2 -->
+<div class="step card" id="s2">
+
+<input id="name" placeholder="Name">
+
+<select id="role" onchange="checkRole()">
+<option>Web Developer</option>
+<option>App Developer</option>
+<option>Animator</option>
+<option>Designer</option>
+<option>Other</option>
+</select>
+
+<input id="otherRole" placeholder="Enter Role" style="display:none">
+
+<input id="email" placeholder="Email">
+<input id="phone" placeholder="Phone">
+
+<button onclick="next(3)">Next</button>
+
+</div>
+
+<!-- STEP 3 -->
+<div class="step card" id="s3">
+
+<textarea id="about" placeholder="About (write professionally)"></textarea>
+<textarea id="skills" placeholder="Skills"></textarea>
+
+<h4>Education</h4>
+
+<input id="school" placeholder="School Name">
+<input id="schoolMarks" placeholder="Marks/Percentage">
+
+<input id="inter" placeholder="Intermediate College">
+<input id="interMarks" placeholder="Marks/Percentage">
+
+<input id="degree" placeholder="Degree College">
+<input id="degreeMarks" placeholder="Marks/CGPA">
+
+<textarea id="interests" placeholder="Interests (optional)"></textarea>
+
+<button onclick="next(4)">Next</button>
+
+</div>
+
+<!-- STEP 4 -->
+<div class="step card" id="s4">
+
+<textarea id="projects" placeholder="Projects"></textarea>
+<textarea id="experience" placeholder="Experience"></textarea>
+
+<div class="uploadBox" onclick="photo.click()">
+➕ Upload Profile Photo
+</div>
+<input type="file" id="photo" accept="image/*" hidden>
+
+<div class="uploadBox" onclick="certs.click()">
+➕ Upload Certificates (optional)
+</div>
+<input type="file" id="certs" multiple accept="image/*,application/pdf" hidden>
+
+<div class="uploadBox" onclick="projectFiles.click()">
+➕ Upload Project Files
+</div>
+<input type="file" id="projectFiles" multiple accept="image/*,application/pdf" hidden>
+
+<button onclick="generate()">Generate</button>
+<button onclick="preview()">Preview</button>
+<button onclick="download()">Download</button>
+
+</div>
+
+</div>
+
+<script>
+
+const PASSWORD="deepu123";
+
+/* 🔐 UNLOCK */
+function unlock(){
+
+let input=document.getElementById("pass").value.trim();
+let status=document.getElementById("status");
+let loader=document.getElementById("loader");
+
+if(input===PASSWORD){
+
+status.innerHTML="✅ Access Granted";
+status.style.color="#22c55e";
+
+loader.style.display="block";
+
+setTimeout(()=>{
+document.getElementById("lock").style.display="none";
+document.getElementById("app").style.display="block";
+},1000);
+
+}else{
+
+status.innerHTML="❌ Wrong Password";
+status.style.color="#ef4444";
+
+if(navigator.vibrate) navigator.vibrate(200);
+
+}
+
+}
+
+/* STEP NAV */
+function next(s){
+document.querySelectorAll(".step").forEach(e=>e.classList.remove("active"));
+document.getElementById("s"+s).classList.add("active");
+}
+
+/* ROLE */
+function checkRole(){
+if(role.value==="Other"){
+otherRole.style.display="block";
+}else{
+otherRole.style.display="none";
+}
+}
+
+/* AUTO FILL */
+function autoFill(){
+let t=resumeText.value.toLowerCase();
+
+if(t.includes("b.tech")) degree.value="B.Tech";
+
+if(t.includes("java")||t.includes("python")){
+skills.value="Programming, Problem Solving";
+}
+
+alert("Auto Fill Done");
+}
+
+/* FILE READ */
+function read(f){
+return new Promise(r=>{
+let fr=new FileReader();
+fr.onload=e=>r(e.target.result);
+fr.readAsDataURL(f);
+});
+}
+
+/* GENERATE */
+async function generate(){
+
+if(!resumeFile.files[0]){
+alert("Resume is required");
+return;
+}
+
+let d={
+name:name.value,
+role: role.value==="Other"?otherRole.value:role.value,
+email:email.value,
+phone:phone.value,
+about:about.value,
+skills:skills.value,
+projects:projects.value,
+experience:experience.value,
+education:[
+school.value+" ("+schoolMarks.value+")",
+inter.value+" ("+interMarks.value+")",
+degree.value+" ("+degreeMarks.value+")"
+],
+interests:interests.value
+};
+
+d.photo = photo.files[0]?await read(photo.files[0]):"";
+
+localStorage.setItem("client",JSON.stringify(d));
+alert("Saved");
+}
+
+/* CREATE HTML */
+function createHTML(d){
+return `
+<html>
+<body style="background:#020617;color:white;font-family:Arial;text-align:center">
+
+<h1>${d.name}</h1>
+<p>${d.role}</p>
+
+${d.photo?`<img src="${d.photo}" width="120" style="border-radius:50%">`:""}
+
+<div style="margin:20px">
+<h3>About</h3><p>${d.about}</p>
+<h3>Skills</h3><p>${d.skills}</p>
+<h3>Education</h3><p>${d.education.join("<br>")}</p>
+${d.interests?`<h3>Interests</h3><p>${d.interests}</p>`:""}
+<h3>Projects</h3><p>${d.projects}</p>
+${d.experience?`<h3>Experience</h3><p>${d.experience}</p>`:""}
+</div>
+
+</body>
+</html>`;
+}
+
+/* PREVIEW */
+function preview(){
+let d=JSON.parse(localStorage.getItem("client"));
+let w=window.open();
+w.document.write(createHTML(d));
+}
+
+/* DOWNLOAD */
+function download(){
+let d=JSON.parse(localStorage.getItem("client"));
+let blob=new Blob([createHTML(d)],{type:"text/html"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download=d.name+"_portfolio.html";
+a.click();
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deepu Portfolio Builder</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#020617">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#020617;
+color:white;
+text-align:center;
+}
+
+/* HEADER */
+header{
+padding:15px;
+background:#0f172a;
+}
+
+/* CENTER LOGO */
+.centerLogo{
+margin-top:30px;
+}
+
+.centerLogo img{
+width:90px;
+height:90px;
+border-radius:50%;
+cursor:pointer;
+}
+
+/* PLUS */
+.plus{
+position:absolute;
+bottom:-5px;
+right:-5px;
+background:#38bdf8;
+border-radius:50%;
+padding:4px 7px;
+font-size:12px;
+cursor:pointer;
+}
+
+/* HERO */
+.hero{padding:40px 20px;}
+
+button{
+padding:12px 25px;
+margin:10px;
+background:#38bdf8;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+/* CARD */
+.card{
+background:#0f172a;
+margin:10px;
+padding:20px;
+border-radius:10px;
+}
+
+/* ACCESS PANEL */
+#accessPanel{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#020617;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:999;
+}
+
+/* INPUT */
+input{
+padding:12px;
+width:80%;
+margin:10px;
+border:none;
+border-radius:6px;
+background:#0f172a;
+color:white;
+}
+
+/* STATUS */
+#status{margin-top:10px;font-weight:bold;}
+.success{color:#22c55e;}
+.error{color:#ef4444;}
+
+/* LOADER */
+#loader{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#020617;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:1000;
+}
+
+/* FLOAT BUTTONS */
+.float{
+position:fixed;
+bottom:20px;
+right:20px;
+display:flex;
+flex-direction:column;
+gap:10px;
+z-index:500;
+}
+
+.float a{
+padding:12px;
+border-radius:50%;
+text-decoration:none;
+color:white;
+font-size:18px;
+}
+
+.whatsapp{background:#25D366;}
+.call{background:#38bdf8;}
+
+</style>
+</head>
+
+<body>
+
+<header>🚀 Portfolio in 24 Hours</header>
+
+<!-- LOGO -->
+<div class="centerLogo">
+<div style="position:relative;display:inline-block;">
+<img id="logo" src="https://via.placeholder.com/90">
+<div id="plusBtn" class="plus" onclick="changeLogo(event)">+</div>
+</div>
+</div>
+
+<div class="hero">
+<h2>Turn Resume into Professional Website</h2>
+<button onclick="contact()">Get My Portfolio</button>
+</div>
+
+<div class="card">✔ Resume → Website</div>
+<div class="card">✔ Projects Showcase</div>
+<div class="card">✔ Skills + Experience</div>
+
+<!-- ACCESS PANEL -->
+<div id="accessPanel">
+
+<h2>Admin Access</h2>
+
+<form onsubmit="unlock(); return false;">
+<input type="password" id="pass" placeholder="Enter Password">
+<button type="submit">Enter</button>
+</form>
+
+<div id="status"></div>
+
+</div>
+
+<!-- LOADER -->
+<div id="loader">
+<p>Loading...</p>
+</div>
+
+<!-- FLOAT BUTTONS -->
+<div class="float" id="floatBtns">
+<a class="whatsapp" href="https://wa.me/919059081837">💬</a>
+<a class="call" href="tel:9059081837">📞</a>
+</div>
+
+<script>
+
+const PASSWORD="deepuadmin";
+
+/* CONTACT */
+function contact(){
+window.location.href="https://wa.me/919059081837";
+}
+
+/* TAP ACCESS */
+let tapCount=0, timer;
+
+logo.onclick=()=>{
+tapCount++;
+clearTimeout(timer);
+
+timer=setTimeout(()=>tapCount=0,2000);
+
+if(tapCount===5){
+accessPanel.style.display="flex";
+
+/* 🔥 HIDE FLOAT BUTTONS */
+document.getElementById("floatBtns").style.display="none";
+
+tapCount=0;
+}
+};
+
+/* UNLOCK */
+function unlock(){
+
+let input=document.getElementById("pass").value.trim();
+let status=document.getElementById("status");
+
+if(input===PASSWORD){
+
+status.innerHTML="✅ Access Granted";
+status.className="success";
+
+setTimeout(()=>{
+window.location.href = new URL("generator.html", window.location.href);
+},800);
+
+}else{
+
+status.innerHTML="❌ Wrong Password";
+status.className="error";
+
+if(navigator.vibrate) navigator.vibrate(200);
+}
+}
+
+/* LOGO CHANGE */
+function changeLogo(e){
+
+e.stopPropagation();
+
+let input=document.createElement("input");
+input.type="file";
+input.accept="image/*";
+
+input.onchange=()=>{
+let reader=new FileReader();
+
+reader.onload=()=>{
+localStorage.setItem("logo",reader.result);
+logo.src=reader.result;
+
+localStorage.setItem("logoLocked","1");
+plusBtn.style.display="none";
+};
+
+reader.readAsDataURL(input.files[0]);
+};
+
+input.click();
+}
+
+/* LOAD LOGO */
+window.onload=()=>{
+let saved=localStorage.getItem("logo");
+if(saved) logo.src=saved;
+
+if(localStorage.getItem("logoLocked")){
+plusBtn.style.display="none";
+}
+};
+
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+</body>
+</html>
